@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard — Grievance Redressal System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<!-- Notification Area -->
+<div id="notification-area"></div>
+
+<div class="app-layout">
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚖️</div>
+      <h2>Grievance Redressal</h2>
+      <p>User Portal</p>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebar-avatar">S</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-name">Loading…</div>
+        <div class="user-reg" id="sidebar-reg">—</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Navigation</div>
+      <a href="#" class="sidebar-link active" onclick="switchSection('grievances', this)">
+        <span class="link-icon">📋</span> My Grievances
+      </a>
+      <a href="#" class="sidebar-link" onclick="switchSection('submit', this)">
+        <span class="link-icon">➕</span> Submit Grievance
+      </a>
+      <a href="#" class="sidebar-link" onclick="switchSection('notifications', this)">
+        <span class="link-icon">🔔</span> Notifications
+        <span class="link-badge hidden" id="notif-badge">0</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-link w-full" onclick="handleLogout()" style="border:none; background:none;">
+        <span class="link-icon">🚪</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <div class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="section-title">My Grievances</h1>
+        <p id="section-sub">Track and manage your submitted grievances</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="switchSection('submit', null)">
+          ➕ New Grievance
+        </button>
+        <div class="topbar-profile">
+          <div class="user-avatar" id="topbar-avatar">S</div>
+          <div class="user-info">
+            <div class="user-name" id="topbar-name">Loading…</div>
+            <div class="user-reg" id="topbar-reg">—</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE BODY -->
+    <main class="page-body">
+
+      <!-- ════ SECTION: MY GRIEVANCES ════ -->
+      <section id="section-grievances">
+
+        <!-- Stats Row -->
+        <div class="stats-row" id="student-stats">
+          <div class="stat-card">
+            <div class="stat-label">Total</div>
+            <div class="stat-value" id="stat-total">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" id="stat-pending">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value" id="stat-inprogress">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Resolved</div>
+            <div class="stat-value" id="stat-resolved">—</div>
+          </div>
+        </div>
+
+        <!-- Confirmation Banners (dynamically inserted here) -->
+        <div id="confirmation-banners"></div>
+
+        <!-- Tabs -->
+        <div class="tabs-wrapper">
+          <div class="tabs-scroll">
+            <div class="tabs" id="grievance-tabs">
+              <button class="tab-btn active" data-tab="all"      onclick="switchTab('all', this)">All <span class="tab-count" id="tc-all">0</span></button>
+              <button class="tab-btn" data-tab="pending"         onclick="switchTab('pending', this)">Pending <span class="tab-count" id="tc-pending">0</span></button>
+              <button class="tab-btn" data-tab="in-progress"     onclick="switchTab('in-progress', this)">In Progress <span class="tab-count" id="tc-in-progress">0</span></button>
+              <button class="tab-btn" data-tab="needs-more-info" onclick="switchTab('needs-more-info', this)">Needs More Info <span class="tab-count" id="tc-needs-more-info">0</span></button>
+              <button class="tab-btn" data-tab="awaiting"        onclick="switchTab('awaiting', this)">Awaiting Confirm <span class="tab-count" id="tc-awaiting">0</span></button>
+              <button class="tab-btn" data-tab="resolved"        onclick="switchTab('resolved', this)">Resolved <span class="tab-count" id="tc-resolved">0</span></button>
+              <button class="tab-btn" data-tab="rejected"        onclick="switchTab('rejected', this)">Rejected <span class="tab-count" id="tc-rejected">0</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab panes (all rendered into one dynamic list) -->
+        <div id="grievances-container">
+          <div class="loading-overlay"><span class="spinner"></span></div>
+        </div>
+      </section>
+
+      <!-- ════ SECTION: SUBMIT GRIEVANCE ════ -->
+      <section id="section-submit" class="hidden">
+        <div style="max-width:680px;">
+          <div style="background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:32px; box-shadow:var(--shadow-sm);">
+            <h3 style="margin-bottom:4px;">Submit a New Grievance</h3>
+            <p class="text-muted mb-24">Please provide complete details so we can address your concern effectively.</p>
+
+            <form id="submit-grievance-form" onsubmit="handleSubmitGrievance(event)">
+              <div class="form-group">
+                <label class="form-label">Title <span class="required">*</span></label>
+                <input type="text" id="g-title" class="form-control" placeholder="Brief title of your grievance" required maxlength="150" />
+              </div>
+
+              <div class="row">
+                <div class="form-group">
+                  <label class="form-label">Category <span class="required">*</span></label>
+                  <select id="g-category" class="form-control" required onchange="updateOfficerPreview()">
+                    <option value="">— Select Category —</option>
+                    <option value="Academic">Academic</option>
+                    <option value="Hostel">Hostel</option>
+                    <option value="Examination">Examination</option>
+                    <option value="Infrastructure">Infrastructure</option>
+                    <option value="Administration">Administration</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Priority <span class="required">*</span></label>
+                  <select id="g-priority" class="form-control" required>
+                    <option value="">— Select Priority —</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" id="officer-preview-group" style="display:none;">
+                <label class="form-label">Will be assigned to</label>
+                <div style="background:var(--accent-light); border:1px solid #99f6e4; border-radius:var(--radius-sm); padding:10px 14px; font-size:0.85rem; color:var(--accent-hover); font-weight:500;" id="officer-preview"></div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Description <span class="required">*</span></label>
+                <textarea id="g-description" class="form-control" rows="5" placeholder="Describe your grievance in detail. Include dates, locations, and any relevant context…" required maxlength="2000"></textarea>
+                <div class="form-hint">Be as specific as possible to help us resolve your issue faster.</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Supporting Document (optional)</label>
+                <div class="file-upload-area" id="submit-file-drop" onclick="document.getElementById('g-file').click()" ondragover="handleDragOver(event,'submit-file-drop')" ondrop="handleDrop(event,'g-file','submit-file-drop','submit-file-info')" ondragleave="handleDragLeave('submit-file-drop')">
+                  <div class="upload-icon">📎</div>
+                  <p>Click or drag &amp; drop to upload</p>
+                  <span>PDF, DOC, JPG, PNG — Max 10 MB</span>
+                  <input type="file" id="g-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleFileSelect(this, 'submit-file-info')" />
+                </div>
+                <div id="submit-file-info" class="file-selected hidden">
+                  📄 <span id="submit-file-name">—</span>
+                  <button type="button" class="btn btn-sm btn-ghost" onclick="clearFile('g-file','submit-file-info')" style="padding:2px 8px;">✕</button>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:12px; margin-top:8px;">
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">
+                  📤 Submit Grievance
+                </button>
+                <button type="button" class="btn btn-secondary btn-lg" onclick="switchSection('grievances', null)">
+                  Cancel
+                </button>
+              </div>
+
+              <div id="submit-error" class="form-error" style="margin-top:10px;"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ SECTION: NOTIFICATIONS ════ -->
+      <section id="section-notifications" class="hidden">
+        <div style="max-width:700px;">
+          <div style="background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px 28px; box-shadow:var(--shadow-sm);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+              <h3>Notifications</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" onclick="markAllRead(this)">Mark all read</button>
+                <button class="btn btn-ghost btn-sm" onclick="clearNotifications(this)">Clear Notifications</button>
+              </div>
+            </div>
+            <div id="notifications-list">
+              <div class="loading-overlay"><span class="spinner"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- Grievance Detail Modal -->
+<div class="modal-overlay hidden" id="detail-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div>
+        <h2 id="detail-modal-title">Grievance Details</h2>
+        <div id="detail-modal-meta" style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="detail-modal-body">
+      <!-- Dynamically populated -->
+    </div>
+    <div class="modal-footer" id="detail-modal-footer"></div>
+  </div>
+</div>
+
+<!-- Reupload Modal -->
+<div class="modal-overlay hidden" id="reupload-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Upload Additional Documents</h2>
+      <button class="modal-close" onclick="closeModal('reupload-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="text-muted mb-16">Upload a new or updated document along with your response.</p>
+      <div class="form-group">
+        <label class="form-label">Your Response / Message</label>
+        <textarea id="reupload-message" class="form-control" rows="3" placeholder="Type your response to the admin's request…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Document (optional)</label>
+        <div class="file-upload-area" onclick="document.getElementById('reupload-file').click()">
+          <div class="upload-icon">📎</div>
+          <p>Click to select file</p>
+          <input type="file" id="reupload-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleFileSelect(this,'reupload-file-info')" />
+        </div>
+        <div id="reupload-file-info" class="file-selected hidden">
+          📄 <span id="reupload-file-name">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('reupload-modal')">Cancel</button>
+      <button class="btn btn-primary" id="reupload-btn" onclick="submitReupload()">Send Response</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay hidden" id="confirm-resolve-modal">
+  <div class="modal" style="max-width:420px; text-align:center;">
+    <div class="modal-body" style="padding:36px 28px;">
+      <div style="font-size:3rem; margin-bottom:16px;">🔍</div>
+      <h2 style="margin-bottom:10px;">Is your grievance resolved?</h2>
+      <p class="text-muted" style="margin-bottom:28px; font-size:0.9rem; line-height:1.6;">
+        The administrator has marked this as resolved. Please confirm whether the issue has been addressed to your satisfaction.
+      </p>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button class="btn btn-success btn-lg" id="confirm-yes-btn" onclick="submitConfirmation(true)">
+          ✅ Yes, Resolved
+        </button>
+        <button class="btn btn-danger btn-lg" id="confirm-no-btn" onclick="submitConfirmation(false)">
+          ❌ No, Reopen
+        </button>
+      </div>
+      <p class="text-muted mt-16" style="font-size:0.75rem;">
+        Selecting "No" will reopen the grievance with HIGH priority.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay hidden" id="history-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2>Grievance History</h2>
+      <button class="modal-close" onclick="closeModal('history-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="history-modal-body">
+      <div class="loading-overlay"><span class="spinner"></span></div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+// ── Page Bootstrap ──
+(function() {
+  if (!protectPage('student')) return;
+  loadUserProfile();
+  loadGrievances();
+  loadNotifications();
+})();
+
+// ── Section Switching ──
+function switchSection(name, linkEl) {
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  if (linkEl) linkEl.classList.add('active');
+
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('section-' + name).classList.remove('hidden');
+
+  const titles = {
+    grievances: ['My Grievances', 'Track and manage your submitted grievances'],
+    submit:     ['Submit Grievance', 'Fill in the details to raise a new concern'],
+    notifications: ['Notifications', 'Status updates and messages from admin']
+  };
+  document.getElementById('section-title').textContent = titles[name][0];
+  document.getElementById('section-sub').textContent   = titles[name][1];
+
+  if (name === 'notifications') {
+    notificationsOpened = true;
+    loadNotifications();
+  }
+}
+
+// ── Tab Switching ──
+let activeTab = 'all';
+let allGrievances = [];
+let previousGrievanceStatuses = new Map();
+let hasLoadedGrievances = false;
+let notificationsOpened = false;
+const NOTIFICATION_READ_KEY = 'notifications_read';
+const NOTIFICATION_SIGNATURE_KEY = 'notifications_signature';
+const NOTIFICATION_CLEARED_KEY = 'notifications_cleared_signature';
+
+const ACTIONABLE_STATUSES = ['Needs More Info', 'Reopened'];
+
+function isActionableStatus(status) {
+  return ACTIONABLE_STATUSES.some(s => normalizeStatus(status) === normalizeStatus(s));
+}
+
+function grievanceTitle(g) {
+  return g.title || `Grievance #${g.id}`;
+}
+
+function actionableNotifications(data) {
+  return (data || []).filter(g => isActionableStatus(g.status));
+}
+
+function notificationSignature(data) {
+  return actionableNotifications(data)
+    .map(g => [g.id, normalizeStatus(g.status), g.updated_at || g.created_at || ''].join(':'))
+    .join('|');
+}
+
+function notificationsAreRead() {
+  return localStorage.getItem(NOTIFICATION_READ_KEY) === 'true';
+}
+
+function notificationsAreCleared(signature) {
+  return signature && localStorage.getItem(NOTIFICATION_CLEARED_KEY) === signature;
+}
+
+function syncNotificationState(data) {
+  const signature = notificationSignature(data);
+  const previous = localStorage.getItem(NOTIFICATION_SIGNATURE_KEY) || '';
+
+  if (!signature) {
+    localStorage.setItem(NOTIFICATION_READ_KEY, 'true');
+    localStorage.removeItem(NOTIFICATION_SIGNATURE_KEY);
+    localStorage.removeItem(NOTIFICATION_CLEARED_KEY);
+    return signature;
+  }
+
+  if (signature !== previous) {
+    localStorage.setItem(NOTIFICATION_SIGNATURE_KEY, signature);
+    localStorage.removeItem(NOTIFICATION_READ_KEY);
+    localStorage.removeItem(NOTIFICATION_CLEARED_KEY);
+  }
+
+  return signature;
+}
+
+function updateNotificationBadge(data) {
+  const badge = document.getElementById('notif-badge');
+  if (!badge) return;
+  const signature = syncNotificationState(data);
+  const count = (notificationsAreRead() || notificationsAreCleared(signature))
+    ? 0
+    : actionableNotifications(data).length;
+  badge.textContent = count;
+  badge.classList.toggle('hidden', count === 0);
+}
+
+function statusToastType(status) {
+  if (normalizeStatus(status) === normalizeStatus('Needs More Info')) return 'warning';
+  if (normalizeStatus(status) === normalizeStatus('Reopened')) return 'error';
+  return 'info';
+}
+
+function notifyStatusUpdates(data) {
+  const nextStatuses = new Map(data.map(g => [String(g.id), normalizeStatus(g.status)]));
+
+  if (!hasLoadedGrievances) {
+    const actionableCount = data.filter(g => isActionableStatus(g.status)).length;
+    if (actionableCount) {
+      showToast('Grievance Updates', `${actionableCount} grievance${actionableCount === 1 ? '' : 's'} need your attention.`, 'info');
+    }
+  } else {
+    data.forEach(g => {
+      const key = String(g.id);
+      const oldStatus = previousGrievanceStatuses.get(key);
+      const newStatus = normalizeStatus(g.status);
+      if (oldStatus && oldStatus !== newStatus && isActionableStatus(g.status)) {
+        showToast('Status Updated', `${grievanceTitle(g)} is now ${g.status}.`, statusToastType(g.status));
+      }
+    });
+  }
+
+  previousGrievanceStatuses = nextStatuses;
+  hasLoadedGrievances = true;
+}
+
+function refreshDashboardState() {
+  updateStats(allGrievances);
+  updateTabCounts(allGrievances);
+  updateNotificationBadge(allGrievances);
+  renderGrievances(allGrievances);
+  renderConfirmationBanners(allGrievances);
+  previousGrievanceStatuses = new Map(allGrievances.map(g => [String(g.id), normalizeStatus(g.status)]));
+  loadNotifications();
+}
+
+function switchTab(tab, btn) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderGrievances(allGrievances);
+}
+
+// ── Officer Preview ──
+function updateOfficerPreview() {
+  const cat = document.getElementById('g-category').value;
+  const preview = document.getElementById('officer-preview');
+  const group   = document.getElementById('officer-preview-group');
+  const map = OFFICER_MAP;
+  if (cat && map[cat]) {
+    preview.textContent = '👤 ' + map[cat];
+    group.style.display = 'block';
+  } else {
+    group.style.display = 'none';
+  }
+}
+
+// ── Load User Profile ──
+async function loadUserProfile() {
+  const renderUserProfile = (user = {}) => {
+    const name = String(user.name || Auth.getName()).trim() || 'User';
+    const registrationNo = String(user.registration_no || Auth.getRegistrationNo()).trim() || '—';
+    document.getElementById('sidebar-name').textContent = name;
+    document.getElementById('sidebar-reg').textContent = registrationNo;
+    document.getElementById('topbar-name').textContent = name;
+    document.getElementById('topbar-reg').textContent = registrationNo;
+    document.getElementById('sidebar-avatar').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('topbar-avatar').textContent = name.charAt(0).toUpperCase();
+  };
+
+  renderUserProfile();
+
+  try {
+    const user = await API.getProfile();
+    Auth.setSession(user);
+    renderUserProfile(user);
+  } catch {}
+}
+
+// ── Load Grievances ──
+async function loadGrievances() {
+  const container = document.getElementById('grievances-container');
+  container.innerHTML = '<div class="loading-overlay"><span class="spinner"></span></div>';
+  try {
+    const data = await API.getGrievances();
+    notifyStatusUpdates(data);
+    allGrievances = data;
+    updateStats(data);
+    updateTabCounts(data);
+    updateNotificationBadge(data);
+    renderGrievances(data);
+    renderConfirmationBanners(data);
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Could not load grievances</h3><p>${friendlyError(err, 'Please refresh and try again.')}</p></div>`;
+  }
+}
+
+// ── Stats ──
+function updateStats(data) {
+  document.getElementById('stat-total').textContent     = data.length;
+  document.getElementById('stat-pending').textContent   = data.filter(g => normalizeStatus(g.status) === normalizeStatus('Pending')).length;
+  document.getElementById('stat-inprogress').textContent= data.filter(g => normalizeStatus(g.status) === normalizeStatus('In Progress')).length;
+  document.getElementById('stat-resolved').textContent  = data.filter(g => normalizeStatus(g.status) === normalizeStatus('Resolved')).length;
+}
+
+// ── Tab Counts ──
+function updateTabCounts(data) {
+  const counts = { all: data.length };
+  STATUS_TABS.forEach(s => { counts[s.tab] = data.filter(g => normalizeStatus(g.status) === normalizeStatus(s.status)).length; });
+  document.getElementById('tc-all').textContent         = counts.all;
+  document.getElementById('tc-pending').textContent     = counts['pending'] || 0;
+  document.getElementById('tc-in-progress').textContent = counts['in-progress'] || 0;
+  document.getElementById('tc-needs-more-info').textContent = counts['needs-more-info'] || 0;
+  document.getElementById('tc-awaiting').textContent    = counts['awaiting'] || 0;
+  document.getElementById('tc-resolved').textContent    = counts['resolved'] || 0;
+  document.getElementById('tc-rejected').textContent    = counts['rejected'] || 0;
+}
+
+// ── Render Grievances ──
+function renderGrievances(data) {
+  let filtered = data;
+  if (activeTab !== 'all') {
+    const statusMap = { 'pending':'Pending','in-progress':'In Progress','needs-more-info':'Needs More Info','awaiting':'Awaiting Confirmation','resolved':'Resolved','rejected':'Rejected' };
+    filtered = data.filter(g => normalizeStatus(g.status) === normalizeStatus(statusMap[activeTab]));
+  }
+
+  const container = document.getElementById('grievances-container');
+  if (!filtered.length) {
+    const empty = studentEmptyState(activeTab);
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">${empty.icon}</div><h3>${empty.title}</h3><p>${empty.message}</p></div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="grievance-grid">${filtered.map(renderStudentCard).join('')}</div>`;
+}
+
+function studentEmptyState(tab) {
+  const states = {
+    all: ['📭', 'No grievances submitted', 'Your submitted grievances will appear here.'],
+    pending: ['🟡', 'No pending grievances', 'New submissions waiting for review will appear here.'],
+    'in-progress': ['🔵', 'No grievances in progress', 'Items being reviewed by the admin team will show up here.'],
+    'needs-more-info': ['❓', 'No responses needed', 'If admin asks for more information, it will appear here.'],
+    awaiting: ['🔔', 'No confirmations needed', 'Resolved grievances waiting for your approval will appear here.'],
+    resolved: ['✅', 'No resolved grievances yet', 'Confirmed resolutions will be listed here.'],
+    rejected: ['🚫', 'No rejected grievances', 'Rejected grievances will appear here for reference.']
+  };
+  const state = states[tab] || states.all;
+  return { icon: state[0], title: state[1], message: state[2] };
+}
+
+function statusHighlightClass(status) {
+  if (normalizeStatus(status) === normalizeStatus('Needs More Info')) return 'card-highlight card-highlight-warning';
+  if (normalizeStatus(status) === normalizeStatus('Awaiting Confirmation')) return 'card-highlight card-highlight-info';
+  if (normalizeStatus(status) === normalizeStatus('Reopened')) return 'card-highlight card-highlight-danger';
+  return '';
+}
+
+function renderStudentCard(g) {
+  const highlightClass = statusHighlightClass(g.status);
+  const canReupload = ['Needs More Info', 'Reopened'].some(s => normalizeStatus(g.status) === normalizeStatus(s));
+  const adminMessage = grievanceAdminMessage(g);
+  const studentResponse = grievanceStudentResponse(g);
+  const originalAttachment = grievanceOriginalFile(g);
+  const responseAttachment = grievanceStudentFile(g);
+  const detailSections = [
+    renderDescriptionBlock(`student-desc-${g.id}`, g.description, 'Original Description'),
+    renderMessageBlock('Admin Message', adminMessage, 'message-block-admin'),
+    renderMessageBlock('Your Response', studentResponse, 'message-block-student'),
+    renderAttachmentBlock('Attachment', originalAttachment, 'View Attachment'),
+    renderAttachmentBlock('Response Attachment', responseAttachment, 'View Response File')
+  ].filter(Boolean).join('');
+  return `
+  <div class="grievance-card ${highlightClass}">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-title">${escHtml(g.title)}</div>
+        <div class="card-meta">
+          <span class="card-id">#${g.id}</span>
+          <span class="card-category">${escHtml(g.category)}</span>
+          <span class="${priorityClass(g.priority)} priority-badge">${escHtml(g.priority)}</span>
+        </div>
+      </div>
+      <div>${statusBadge(g.status)}</div>
+    </div>
+    <div class="card-body">
+      <div class="detail-section-stack">
+        ${detailSections}
+      </div>
+      ${g.assigned_officer ? `<div class="card-field"><label>Assigned Officer</label><p class="officer-name">👤 ${escHtml(g.assigned_officer)}</p></div>` : ''}
+    </div>
+    <div class="card-actions">
+      <button class="btn btn-ghost btn-sm" onclick="openDetailModal(${g.id})">👁 View Details</button>
+      <a class="btn btn-ghost btn-sm" href="${escHtml(grievanceDetailsUrl(g.id))}">↗ Open Page</a>
+      <button class="btn btn-ghost btn-sm" onclick="openHistoryModal(${g.id})">📜 History</button>
+      ${canReupload ? `<button class="btn btn-warning btn-sm" onclick="openReuploadModal(${g.id})">📤 Respond</button>` : ''}
+      ${normalizeStatus(g.status) === normalizeStatus('Awaiting Confirmation') ? `
+        <button class="btn btn-success btn-sm btn-confirm-yes" onclick="openConfirmModal(${g.id},true)">✅ Resolved</button>
+        <button class="btn btn-danger btn-sm btn-confirm-no" onclick="openConfirmModal(${g.id},false)">❌ Reopen</button>
+      ` : ''}
+    </div>
+    <div class="card-footer-info">
+      <span>📅 Submitted: ${formatDate(g.created_at)}</span>
+      <span>🕒 Updated: ${formatDate(g.updated_at)}</span>
+    </div>
+  </div>`;
+}
+
+// ── Confirmation Banners ──
+function renderConfirmationBanners(data) {
+  const pending = data.filter(g => normalizeStatus(g.status) === normalizeStatus('Awaiting Confirmation'));
+  const container = document.getElementById('confirmation-banners');
+  if (!pending.length) { container.innerHTML = ''; return; }
+  container.innerHTML = pending.map(g => `
+    <div class="confirmation-banner">
+      <div class="conf-icon">🔔</div>
+      <div class="conf-text">
+        <h3>Action Required: "${escHtml(g.title)}"</h3>
+        <p>Admin has marked this grievance as resolved. Is your issue resolved?</p>
+      </div>
+      <div class="conf-actions">
+        <button class="btn btn-confirm-yes" onclick="openConfirmModal(${g.id},true)">✅ Yes</button>
+        <button class="btn btn-confirm-no"  onclick="openConfirmModal(${g.id},false)">❌ No</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Submit Grievance ──
+async function handleSubmitGrievance(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('submit-error');
+  errEl.style.display = 'none';
+
+  const title       = document.getElementById('g-title').value.trim();
+  const category    = document.getElementById('g-category').value;
+  const priority    = document.getElementById('g-priority').value;
+  const description = document.getElementById('g-description').value.trim();
+  const file        = document.getElementById('g-file').files[0];
+
+  if (!title || !category || !priority || !description) {
+    errEl.textContent = 'Please fill in all required fields.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Submitting…';
+
+  try {
+    const fd = new FormData();
+    fd.append('title',       title);
+    fd.append('category',    category);
+    fd.append('priority',    priority);
+    fd.append('description', description);
+    if (file) fd.append('file', file);
+
+    await API.submitGrievance(fd);
+    showToast('Grievance Submitted', 'Your grievance has been submitted successfully.', 'success');
+    document.getElementById('submit-grievance-form').reset();
+    document.getElementById('officer-preview-group').style.display = 'none';
+    document.getElementById('submit-file-info').classList.add('hidden');
+    switchSection('grievances', document.querySelector('.sidebar-link'));
+    loadGrievances();
+  } catch (err) {
+    errEl.textContent = friendlyError(err, 'Could not submit your grievance. Please try again.');
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '📤 Submit Grievance';
+  }
+}
+
+// ── Detail Modal ──
+async function openDetailModal(id) {
+  const modal = document.getElementById('detail-modal');
+  modal.classList.remove('hidden');
+  document.getElementById('detail-modal-body').innerHTML = '<div class="loading-overlay"><span class="spinner"></span></div>';
+  document.getElementById('detail-modal-footer').innerHTML = '';
+
+  try {
+    const g = await API.getGrievance(id);
+    const detailSections = [
+      renderDescriptionBlock(`detail-desc-${g.id}`, g.description, 'Original Description'),
+      renderMessageBlock('Admin Message', grievanceAdminMessage(g), 'message-block-admin'),
+      renderMessageBlock('Your Response', grievanceStudentResponse(g), 'message-block-student'),
+      renderAttachmentBlock('Attachment', grievanceOriginalFile(g), 'View Attachment'),
+      renderAttachmentBlock('Response Attachment', grievanceStudentFile(g), 'View Response File')
+    ].filter(Boolean).join('');
+    document.getElementById('detail-modal-title').textContent = g.title;
+    document.getElementById('detail-modal-meta').innerHTML = `
+      ${statusBadge(g.status)}
+      <span class="card-category">${escHtml(g.category)}</span>
+      <span class="${priorityClass(g.priority)} priority-badge">${g.priority}</span>
+    `;
+
+    document.getElementById('detail-modal-body').innerHTML = `
+      <div class="detail-section-stack">
+        ${detailSections}
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <div class="card-field"><label>Status</label><p>${statusBadge(g.status)}</p></div>
+        <div class="card-field"><label>Priority</label><p><span class="${priorityClass(g.priority)} priority-badge">${g.priority}</span></p></div>
+      </div>
+      ${g.assigned_officer ? `<div class="card-field"><label>Assigned Officer</label><p class="officer-name">👤 ${escHtml(g.assigned_officer)}</p></div>` : ''}
+      <div class="divider"></div>
+      <div class="row">
+        <div class="card-field"><label>Submitted</label><p>${formatDate(g.created_at)}</p></div>
+        <div class="card-field"><label>Last Updated</label><p>${formatDate(g.updated_at)}</p></div>
+      </div>
+    `;
+
+    const footer = document.getElementById('detail-modal-footer');
+    footer.innerHTML = '';
+    const pageLink = document.createElement('a');
+    pageLink.className = 'btn btn-ghost';
+    pageLink.href = grievanceDetailsUrl(id);
+    pageLink.textContent = 'Open Full Page';
+    footer.appendChild(pageLink);
+    if (['Needs More Info','Reopened'].some(s => normalizeStatus(g.status) === normalizeStatus(s))) {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-warning';
+      btn.textContent = '📤 Respond with File';
+      btn.onclick = () => { closeModal('detail-modal'); openReuploadModal(id); };
+      footer.appendChild(btn);
+    } else if (normalizeStatus(g.status) === normalizeStatus('Awaiting Confirmation')) {
+      const yesBtn = document.createElement('button');
+      yesBtn.className = 'btn btn-success';
+      yesBtn.textContent = '✅ Yes, Resolved';
+      yesBtn.onclick = () => { closeModal('detail-modal'); openConfirmModal(id, true); };
+      const noBtn = document.createElement('button');
+      noBtn.className = 'btn btn-danger';
+      noBtn.textContent = '❌ No, Reopen';
+      noBtn.onclick = () => { closeModal('detail-modal'); openConfirmModal(id, false); };
+      footer.appendChild(yesBtn);
+      footer.appendChild(noBtn);
+    }
+  } catch (err) {
+    document.getElementById('detail-modal-body').innerHTML = `<p class="text-muted">${friendlyError(err, 'Could not load grievance details.')}</p>`;
+  }
+}
+
+// ── Reupload Modal ──
+let reuploadTargetId = null;
+function openReuploadModal(id) {
+  reuploadTargetId = id;
+  document.getElementById('reupload-message').value = '';
+  document.getElementById('reupload-file').value = '';
+  document.getElementById('reupload-file-info').classList.add('hidden');
+  document.getElementById('reupload-modal').classList.remove('hidden');
+}
+
+async function submitReupload() {
+  if (!reuploadTargetId) return;
+  const msg  = document.getElementById('reupload-message').value.trim();
+  const file = document.getElementById('reupload-file').files[0];
+
+  if (!msg && !file) {
+    showToast('Response Required', 'Please provide a message or upload a file.', 'warning');
+    return;
+  }
+  if (file && !validateFileSize(file)) return;
+
+  const btn  = document.getElementById('reupload-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Sending…';
+
+  try {
+    const fd = new FormData();
+    if (msg) fd.append('message', msg);
+    if (file) fd.append('file', file);
+    await API.reuploadFile(reuploadTargetId, fd);
+    showToast('Response Sent', 'Your response and file have been submitted.', 'success');
+    closeModal('reupload-modal');
+    loadGrievances();
+  } catch (err) {
+    showToast('Upload Failed', friendlyError(err, 'Could not send your response. Please try again.'), 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Send Response';
+  }
+}
+
+// ── Confirmation Modal ──
+let confirmTargetId   = null;
+let confirmTargetYes  = true;
+function openConfirmModal(id, isYes) {
+  confirmTargetId  = id;
+  confirmTargetYes = isYes;
+  setConfirmationBusy(false);
+  document.getElementById('confirm-resolve-modal').classList.remove('hidden');
+}
+
+function setConfirmationBusy(isBusy) {
+  const yesBtn = document.getElementById('confirm-yes-btn');
+  const noBtn = document.getElementById('confirm-no-btn');
+  if (yesBtn) {
+    yesBtn.disabled = isBusy;
+    yesBtn.innerHTML = isBusy ? '<span class="spinner"></span> Saving…' : '✅ Yes, Resolved';
+  }
+  if (noBtn) {
+    noBtn.disabled = isBusy;
+    noBtn.innerHTML = isBusy ? '<span class="spinner"></span> Saving…' : '❌ No, Reopen';
+  }
+}
+
+async function submitConfirmation(isYes) {
+  if (!confirmTargetId) return;
+  const modal = document.getElementById('confirm-resolve-modal');
+  setConfirmationBusy(true);
+  try {
+    const res = await API.confirmResolution(confirmTargetId, isYes);
+    const grievance = allGrievances.find(g => String(g.id) === String(confirmTargetId));
+    if (grievance) {
+      grievance.status = res?.status || (isYes ? 'Resolved' : 'Reopened');
+      if (!isYes) grievance.priority = res?.priority || 'High';
+      if (res?.updated_at) grievance.updated_at = res.updated_at;
+    }
+    const msg = isYes
+      ? 'Grievance marked as resolved. Thank you!'
+      : 'Grievance reopened with HIGH priority.';
+    showToast(isYes ? 'Resolved ✅' : 'Reopened 🔄', msg, isYes ? 'success' : 'warning');
+    modal.classList.add('hidden');
+    confirmTargetId = null;
+    refreshDashboardState();
+  } catch (err) {
+    showToast('Action Failed', friendlyError(err, 'Could not save your confirmation. Please try again.'), 'error');
+  } finally {
+    setConfirmationBusy(false);
+  }
+}
+
+// ── History Modal ──
+async function openHistoryModal(id) {
+  document.getElementById('history-modal').classList.remove('hidden');
+  document.getElementById('history-modal-body').innerHTML = '<div class="loading-overlay"><span class="spinner"></span></div>';
+  try {
+    const history = await API.getHistory(id);
+    renderHistory(history);
+  } catch (err) {
+    document.getElementById('history-modal-body').innerHTML = `<p class="text-muted">${friendlyError(err, 'Could not load history right now.')}</p>`;
+  }
+}
+
+function renderHistory(history) {
+  const valid = history.filter(h => normalizeStatus(h.status) || h.remark || h.message);
+  if (!valid.length) {
+    document.getElementById('history-modal-body').innerHTML = '<div class="empty-state"><div class="empty-icon">📜</div><h3>No history yet</h3></div>';
+    return;
+  }
+  document.getElementById('history-modal-body').innerHTML = `
+    <div class="timeline">
+      ${valid.map(h => `
+        <div class="timeline-item">
+          <div class="timeline-dot ${timelineDotClass(h.status)}"></div>
+          <div class="timeline-content">
+            <div class="tl-title">${normalizeStatus(h.status) ? `Status changed to: <strong>${escHtml(h.status)}</strong>` : '📝 Remark Added'}</div>
+            ${h.remark || h.message ? `<div class="tl-body">${escHtml(h.remark || h.message)}</div>` : ''}
+            <div class="tl-time">${formatDate(h.created_at || h.timestamp)}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ── Notifications ──
+async function loadNotifications() {
+  const container = document.getElementById('notifications-list');
+  if (container) container.innerHTML = '<div class="loading-overlay"><span class="spinner"></span></div>';
+  try {
+    const notifs = await API.getNotifications();
+    renderNotifications(notifs);
+  } catch (err) {
+    if (container) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Notifications unavailable</h3><p>${friendlyError(err, 'Unable to load notifications right now.')}</p></div>`;
+    }
+  }
+}
+
+function renderNotifications(notifs) {
+  const container = document.getElementById('notifications-list');
+  const signature = syncNotificationState(allGrievances);
+  const actionable = actionableNotifications(allGrievances)
+    .map(g => ({
+      title: `${g.status}: ${grievanceTitle(g)}`,
+      body: notificationBodyForStatus(g.status),
+      type: notificationTypeForStatus(g.status),
+      created_at: g.updated_at || g.created_at,
+      read: notificationsAreRead()
+    }));
+  const visibleActionable = notificationsAreCleared(signature) ? [] : actionable;
+  const items = [...visibleActionable, ...((notifs || []).filter(Boolean))]
+    .sort((a, b) => notificationTime(b.created_at) - notificationTime(a.created_at));
+
+  if (!items.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔔</div><h3>All caught up!</h3><p>No new notifications.</p></div>';
+    return;
+  }
+  container.innerHTML = items.map(n => `
+    <div style="display:flex; align-items:flex-start; gap:12px; padding:14px 0; border-bottom:1px solid var(--border);">
+      <div style="font-size:1.2rem; margin-top:2px;">${notifIcon(n.type)}</div>
+      <div style="flex:1;">
+        <div style="font-size:0.85rem; font-weight:600; color:var(--text-primary);">${escHtml(n.title || n.message || 'Status Update')}</div>
+        ${n.body ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-top:3px;">${escHtml(n.body)}</div>` : ''}
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:5px;">${formatDate(n.created_at)}</div>
+      </div>
+      ${!n.read ? '<div style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px;"></div>' : ''}
+    </div>
+  `).join('');
+}
+
+function notificationTime(value) {
+  const time = new Date(value || 0).getTime();
+  return Number.isNaN(time) ? 0 : time;
+}
+
+function notificationBodyForStatus(status) {
+  if (normalizeStatus(status) === normalizeStatus('Needs More Info')) return 'Admin requested more information. Please respond with details or a document.';
+  if (normalizeStatus(status) === normalizeStatus('Reopened')) return 'This grievance has been reopened and needs attention.';
+  return 'Your grievance status has changed.';
+}
+
+function notificationTypeForStatus(status) {
+  if (normalizeStatus(status) === normalizeStatus('Needs More Info')) return 'needs_more_info';
+  if (normalizeStatus(status) === normalizeStatus('Awaiting Confirmation')) return 'awaiting';
+  if (normalizeStatus(status) === normalizeStatus('Reopened')) return 'reopened';
+  return 'status';
+}
+
+function notifIcon(type) {
+  const map = { 'needs_more_info':'❓', 'awaiting':'🔔', 'resolved':'✅', 'reopened':'🔄', 'rejected':'❌', 'in_progress':'🔵' };
+  return map[type] || '🔔';
+}
+
+async function markAllRead(btn) {
+  const original = btn?.innerHTML;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Marking…';
+  }
+  try {
+    await API.markNotificationsRead();
+    localStorage.setItem(NOTIFICATION_READ_KEY, 'true');
+    localStorage.removeItem(NOTIFICATION_CLEARED_KEY);
+    updateNotificationBadge(allGrievances);
+    loadNotifications();
+  } catch (err) {
+    showToast('Notifications', friendlyError(err, 'Could not mark notifications as read.'), 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  }
+}
+
+async function clearNotifications(btn) {
+  const original = btn?.innerHTML;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Clearing…';
+  }
+  try {
+    const signature = syncNotificationState(allGrievances);
+    localStorage.setItem(NOTIFICATION_READ_KEY, 'true');
+    if (signature) localStorage.setItem(NOTIFICATION_CLEARED_KEY, signature);
+    updateNotificationBadge(allGrievances);
+    loadNotifications();
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  }
+}
+
+// File handling helpers
+function handleFileSelect(input, infoId) {
+  const file = input.files[0];
+  if (!file) return;
+  const info = document.getElementById(infoId);
+  const nameEl = document.getElementById(infoId.replace('-info', '-name'));
+  if (nameEl) nameEl.textContent = file.name;
+  info.classList.remove('hidden');
+}
+function clearFile(inputId, infoId) {
+  document.getElementById(inputId).value = '';
+  document.getElementById(infoId).classList.add('hidden');
+}
+function handleDragOver(e, dropId) {
+  e.preventDefault();
+  document.getElementById(dropId).classList.add('drag-over');
+}
+function handleDragLeave(dropId) {
+  document.getElementById(dropId).classList.remove('drag-over');
+}
+function handleDrop(e, inputId, dropId, infoId) {
+  e.preventDefault();
+  document.getElementById(dropId).classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  const input = document.getElementById(inputId);
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  input.files = dt.files;
+  handleFileSelect(input, infoId);
+}
+
+function timelineDotClass(status) {
+  if (!status) return 'dot-muted';
+  const map = {
+    [normalizeStatus('Pending')]: '',
+    [normalizeStatus('In Progress')]: '',
+    [normalizeStatus('Needs More Info')]: 'dot-warning',
+    [normalizeStatus('Awaiting Confirmation')]: '',
+    [normalizeStatus('Resolved')]: 'dot-success',
+    [normalizeStatus('Reopened')]: 'dot-danger',
+    [normalizeStatus('Rejected')]: 'dot-muted'
+  };
+  return map[normalizeStatus(status)] || '';
+}
+</script>
+</body>
+</html>

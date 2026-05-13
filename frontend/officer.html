@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Officer Dashboard — Grievance Redressal System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<div id="notification-area"></div>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚖️</div>
+      <h2>Grievance Redressal</h2>
+      <p>Concerned Officer</p>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="officer-avatar">O</div>
+      <div class="user-info">
+        <div class="user-name" id="officer-name">Officer</div>
+        <div class="user-reg" id="officer-reg">—</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Assigned Queue</div>
+      <a href="#" class="sidebar-link active" data-tab="Pending" onclick="selectOfficerTab('Pending', this)">
+        <span class="link-icon">🟡</span> Pending
+        <span class="link-badge" id="osb-pending">0</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="In Progress" onclick="selectOfficerTab('In Progress', this)">
+        <span class="link-icon">🔵</span> In Progress
+        <span class="link-badge" id="osb-inprogress">0</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="Needs More Info" onclick="selectOfficerTab('Needs More Info', this)">
+        <span class="link-icon">❓</span> Needs More Info
+        <span class="link-badge" id="osb-needsmore">0</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="Awaiting Confirmation" onclick="selectOfficerTab('Awaiting Confirmation', this)">
+        <span class="link-icon">🔔</span> Awaiting Confirm
+        <span class="link-badge" id="osb-awaiting">0</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="Reopened" onclick="selectOfficerTab('Reopened', this)">
+        <span class="link-icon">🔄</span> Reopened
+        <span class="link-badge" id="osb-reopened">0</span>
+      </a>
+      <div class="sidebar-section-label" style="margin-top:8px;">Reference</div>
+      <a href="#" class="sidebar-link" data-tab="Resolved" onclick="selectOfficerTab('Resolved', this)">
+        <span class="link-icon">✅</span> Resolved
+        <span class="link-badge" id="osb-resolved">0</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="Rejected" onclick="selectOfficerTab('Rejected', this)">
+        <span class="link-icon">🚫</span> Rejected
+        <span class="link-badge" id="osb-rejected">0</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-link w-full" onclick="handleLogout()" style="border:none; background:none;">
+        <span class="link-icon">🚪</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="officer-section-title">Pending Grievances</h1>
+        <p id="officer-section-sub">Assigned grievances waiting for your review</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm btn-sort-active" data-sort="latest" onclick="setOfficerSort('latest', this)">Sort by Latest</button>
+        <button class="btn btn-ghost btn-sm" data-sort="priority" onclick="setOfficerSort('priority', this)">Sort by Priority</button>
+        <button class="btn btn-secondary btn-sm" onclick="refreshOfficerQueue(this)">🔄 Refresh</button>
+        <div class="topbar-profile">
+          <div class="user-avatar" id="officer-topbar-avatar">O</div>
+          <div class="user-info">
+            <div class="user-name" id="officer-topbar-name">Officer</div>
+            <div class="user-reg" id="officer-topbar-reg">—</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-body">
+      <div class="stats-row" style="margin-bottom:28px;">
+        <div class="stat-card">
+          <div class="stat-label">Assigned</div>
+          <div class="stat-value" id="officer-stat-total">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="officer-stat-pending">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="officer-stat-progress">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Needs Info</div>
+          <div class="stat-value" id="officer-stat-needs">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Awaiting</div>
+          <div class="stat-value" id="officer-stat-awaiting">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value" id="officer-stat-resolved">—</div>
+        </div>
+      </div>
+
+      <div class="tabs-wrapper">
+        <div class="tabs-scroll">
+          <div class="tabs" id="officer-tabs">
+            <button class="tab-btn active" data-tab="Pending" onclick="selectOfficerTab('Pending', this)">🟡 Pending <span class="tab-count" id="otc-Pending">0</span></button>
+            <button class="tab-btn" data-tab="In Progress" onclick="selectOfficerTab('In Progress', this)">🔵 In Progress <span class="tab-count" id="otc-InProgress">0</span></button>
+            <button class="tab-btn" data-tab="Needs More Info" onclick="selectOfficerTab('Needs More Info', this)">❓ Needs More Info <span class="tab-count" id="otc-NeedsMoreInfo">0</span></button>
+            <button class="tab-btn" data-tab="Awaiting Confirmation" onclick="selectOfficerTab('Awaiting Confirmation', this)">🔔 Awaiting <span class="tab-count" id="otc-Awaiting">0</span></button>
+            <button class="tab-btn" data-tab="Reopened" onclick="selectOfficerTab('Reopened', this)">🔄 Reopened <span class="tab-count" id="otc-Reopened">0</span></button>
+            <button class="tab-btn" data-tab="Resolved" onclick="selectOfficerTab('Resolved', this)">✅ Resolved <span class="tab-count" id="otc-Resolved">0</span></button>
+            <button class="tab-btn" data-tab="Rejected" onclick="selectOfficerTab('Rejected', this)">🚫 Rejected <span class="tab-count" id="otc-Rejected">0</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="officer-grievances-container">
+        <div class="loading-overlay"><span class="spinner"></span></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="officer-needs-info-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Request More Information</h2>
+      <button class="modal-close" onclick="closeModal('officer-needs-info-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="text-muted mb-16">Ask the user for the exact details or document you need.</p>
+      <div class="form-group">
+        <label class="form-label">Message to User <span class="required">*</span></label>
+        <textarea id="officer-needs-info-message" class="form-control" rows="4" placeholder="Explain what information is missing..." required></textarea>
+      </div>
+      <div id="officer-needs-info-error" class="form-error" style="display:none;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('officer-needs-info-modal')">Cancel</button>
+      <button class="btn btn-warning" id="officer-needs-info-btn" onclick="submitOfficerNeedsMoreInfo()">❓ Send Request</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="officer-resolve-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Mark as Resolved</h2>
+      <button class="modal-close" onclick="closeModal('officer-resolve-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="text-muted mb-16">This will move the grievance to user confirmation.</p>
+      <div class="form-group">
+        <label class="form-label">Resolution Note (optional)</label>
+        <textarea id="officer-resolve-message" class="form-control" rows="4" placeholder="Enter the resolution or closing note..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('officer-resolve-modal')">Cancel</button>
+      <button class="btn btn-success" id="officer-resolve-btn" onclick="submitOfficerResolved()">✅ Mark Resolved</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="officer-history-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2>Grievance History</h2>
+      <button class="modal-close" onclick="closeModal('officer-history-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="officer-history-body">
+      <div class="loading-overlay"><span class="spinner"></span></div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+(function() {
+  if (!protectPage('officer')) return;
+  loadOfficerProfile();
+  loadOfficerGrievances();
+})();
+
+let activeOfficerTab = 'Pending';
+let allOfficerGrievances = [];
+let officerSort = 'latest';
+let officerNeedsInfoTargetId = null;
+let officerResolveTargetId = null;
+
+async function loadOfficerProfile() {
+  const renderOfficerProfile = (user = {}) => {
+    const name = String(user.name || Auth.getName()).trim() || 'Officer';
+    const registrationNo = String(user.registration_no || Auth.getRegistrationNo()).trim() || '—';
+    const department = String(user.department || Auth.getDepartment()).trim();
+    const subtitle = department
+      ? `${department} queue assigned to you`
+      : 'Assigned grievances waiting for your review';
+    document.getElementById('officer-name').textContent = name;
+    document.getElementById('officer-reg').textContent = registrationNo;
+    document.getElementById('officer-topbar-name').textContent = name;
+    document.getElementById('officer-topbar-reg').textContent = registrationNo;
+    document.getElementById('officer-avatar').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('officer-topbar-avatar').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('officer-section-sub').textContent = subtitle;
+  };
+
+  renderOfficerProfile();
+
+  try {
+    const user = await API.getProfile();
+    Auth.setSession(user);
+    renderOfficerProfile(user);
+  } catch {}
+}
+
+async function loadOfficerGrievances() {
+  const container = document.getElementById('officer-grievances-container');
+  container.innerHTML = '<div class="loading-overlay"><span class="spinner"></span></div>';
+  try {
+    const data = await API.getOfficerGrievances(officerSort);
+    allOfficerGrievances = data;
+    updateOfficerStats(data);
+    updateOfficerTabCounts(data);
+    renderOfficerGrievances();
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Could not load assigned grievances</h3><p>${friendlyError(err, 'Please refresh and try again.')}</p></div>`;
+  }
+}
+
+function setOfficerSort(sort, clickedBtn) {
+  officerSort = sort === 'priority' ? 'priority' : 'latest';
+  document.querySelectorAll('[data-sort]').forEach(btn => {
+    btn.classList.toggle('btn-sort-active', btn.dataset.sort === officerSort);
+  });
+  if (clickedBtn) clickedBtn.blur();
+  loadOfficerGrievances();
+}
+
+async function refreshOfficerQueue(btn) {
+  const original = btn?.innerHTML;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Refreshing…';
+  }
+  try {
+    await loadOfficerGrievances();
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  }
+}
+
+function updateOfficerStats(data) {
+  document.getElementById('officer-stat-total').textContent = data.length;
+  document.getElementById('officer-stat-pending').textContent = data.filter(g => normalizeStatus(g.status) === normalizeStatus('Pending')).length;
+  document.getElementById('officer-stat-progress').textContent = data.filter(g => normalizeStatus(g.status) === normalizeStatus('In Progress')).length;
+  document.getElementById('officer-stat-needs').textContent = data.filter(g => normalizeStatus(g.status) === normalizeStatus('Needs More Info')).length;
+  document.getElementById('officer-stat-awaiting').textContent = data.filter(g => normalizeStatus(g.status) === normalizeStatus('Awaiting Confirmation')).length;
+  document.getElementById('officer-stat-resolved').textContent = data.filter(g => normalizeStatus(g.status) === normalizeStatus('Resolved')).length;
+}
+
+function updateOfficerTabCounts(data) {
+  const statuses = ['Pending','In Progress','Needs More Info','Awaiting Confirmation','Reopened','Resolved','Rejected'];
+  const idMap = { 'Pending':'Pending','In Progress':'InProgress','Needs More Info':'NeedsMoreInfo','Awaiting Confirmation':'Awaiting','Reopened':'Reopened','Resolved':'Resolved','Rejected':'Rejected' };
+  const sbMap = { 'Pending':'osb-pending','In Progress':'osb-inprogress','Needs More Info':'osb-needsmore','Awaiting Confirmation':'osb-awaiting','Reopened':'osb-reopened','Resolved':'osb-resolved','Rejected':'osb-rejected' };
+
+  statuses.forEach(status => {
+    const count = data.filter(g => normalizeStatus(g.status) === normalizeStatus(status)).length;
+    const tabEl = document.getElementById('otc-' + idMap[status]);
+    const sbEl = document.getElementById(sbMap[status]);
+    if (tabEl) tabEl.textContent = count;
+    if (sbEl) sbEl.textContent = count;
+  });
+}
+
+function selectOfficerTab(tabName, clickedEl) {
+  activeOfficerTab = tabName;
+  document.querySelectorAll('.sidebar-link[data-tab]').forEach(link => link.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link[data-tab="' + tabName + '"]').forEach(link => link.classList.add('active'));
+  document.querySelectorAll('#officer-tabs .tab-btn').forEach(btn => btn.classList.remove('active'));
+  const matchingBtn = document.querySelector('#officer-tabs .tab-btn[data-tab="' + tabName + '"]');
+  if (matchingBtn) matchingBtn.classList.add('active');
+
+  const titles = {
+    'Pending': ['Pending Grievances', 'New assignments waiting for your first review'],
+    'In Progress': ['In Progress', 'Cases you are currently handling'],
+    'Needs More Info': ['Needs More Information', 'Waiting for users to respond to your request'],
+    'Awaiting Confirmation': ['Awaiting User Confirmation', 'Marked resolved and waiting for user confirmation'],
+    'Reopened': ['Reopened Grievances', 'Reopened cases that need your attention again'],
+    'Resolved': ['Resolved Grievances', 'Cases successfully closed after your handling'],
+    'Rejected': ['Rejected Grievances', 'Rejected grievances assigned to your queue']
+  };
+  const selected = titles[tabName] || [tabName, ''];
+  document.getElementById('officer-section-title').textContent = selected[0];
+  document.getElementById('officer-section-sub').textContent = selected[1];
+
+  renderOfficerGrievances();
+}
+
+function officerEmptyState(tab) {
+  const states = {
+    'Pending': ['📭', 'No pending grievances', 'Newly assigned grievances will appear here.'],
+    'In Progress': ['🔎', 'Nothing in progress', 'Cases you start handling will appear here.'],
+    'Needs More Info': ['❓', 'No information requests', 'Cases waiting for the user will appear here.'],
+    'Awaiting Confirmation': ['🔔', 'No confirmations pending', 'Resolved cases waiting for user confirmation will appear here.'],
+    'Reopened': ['🔄', 'No reopened grievances', 'Reopened assigned grievances will appear here.'],
+    'Resolved': ['✅', 'No resolved grievances yet', 'Handled and resolved cases will appear here.'],
+    'Rejected': ['🚫', 'No rejected grievances', 'Rejected assigned grievances will appear here.']
+  };
+  const state = states[tab] || ['📭', 'No grievances here', 'No grievances match this view right now.'];
+  return { icon: state[0], title: state[1], message: state[2] };
+}
+
+function renderUserSummary(name, registrationNo) {
+  const safeName = escHtml(String(name || '').trim() || 'User');
+  const safeRegistrationNo = escHtml(String(registrationNo || '').trim());
+  return `
+    <div style="display:grid; gap:4px;">
+      <div><strong>${safeName}</strong></div>
+      ${safeRegistrationNo ? `<div class="card-id">${safeRegistrationNo}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderOfficerGrievances() {
+  const filtered = allOfficerGrievances.filter(g => normalizeStatus(g.status) === normalizeStatus(activeOfficerTab));
+  const container = document.getElementById('officer-grievances-container');
+  if (!filtered.length) {
+    const empty = officerEmptyState(activeOfficerTab);
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">${empty.icon}</div><h3>${empty.title}</h3><p>${empty.message}</p></div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="grievance-grid">${filtered.map(renderOfficerCard).join('')}</div>`;
+}
+
+function renderOfficerCard(g) {
+  const highlightClass = normalizeStatus(g.status) === normalizeStatus('Reopened') ? 'card-highlight card-highlight-danger' : '';
+  const adminMessage = grievanceAdminMessage(g);
+  const userResponse = grievanceStudentResponse(g);
+  const originalFile = grievanceOriginalFile(g);
+  const responseFile = grievanceStudentFile(g);
+
+  return `
+    <div class="grievance-card ${highlightClass}">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-title">${escHtml(g.title)}</div>
+          <div class="card-meta">
+            <span class="card-id">#${g.id}</span>
+            <span class="card-category">${escHtml(g.category)}</span>
+            <span class="${priorityClass(g.priority)} priority-badge">${escHtml(g.priority)}</span>
+          </div>
+        </div>
+        <div>${statusBadge(g.status)}</div>
+      </div>
+
+      <div class="card-body">
+        <div class="card-field">
+          <label>User</label>
+          ${renderUserSummary(g.student_name || g.student || 'User', g.registration_no)}
+        </div>
+        ${renderDescriptionBlock(`officer-desc-${g.id}`, g.description, 'Original Description')}
+        ${renderMessageBlock('Latest Message', adminMessage, 'message-block-admin')}
+        ${renderMessageBlock('User Response', userResponse, 'message-block-student')}
+        ${originalFile ? `<div class="card-field"><label>Attached File</label><a class="btn btn-view-file btn-sm" href="${escHtml(fileUrl(originalFile))}" target="_blank">📎 View Original File</a></div>` : ''}
+        ${responseFile ? `<div class="card-field"><label>Response File</label><a class="btn btn-view-file btn-sm" href="${escHtml(fileUrl(responseFile))}" target="_blank">📎 View Response File</a></div>` : ''}
+      </div>
+
+      <div class="card-actions">
+        <a class="btn btn-ghost btn-sm" href="${escHtml(grievanceDetailsUrl(g.id))}">↗ Open Page</a>
+        <button class="btn btn-ghost btn-sm" onclick="openOfficerHistory(${g.id})">📜 History</button>
+        <div class="actions-divider"></div>
+        ${renderOfficerActionButtons(g)}
+      </div>
+
+      <div class="card-footer-info">
+        <span>📅 Submitted: ${formatDate(g.created_at)}</span>
+        <span>🕒 Updated: ${formatDate(g.updated_at)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderOfficerActionButtons(g) {
+  switch (normalizeStatus(g.status)) {
+    case normalizeStatus('Pending'):
+      return `<button class="btn btn-info btn-sm" onclick="changeOfficerStatus(${g.id}, 'In Progress', '', this)">▶ Start Review</button>`;
+    case normalizeStatus('In Progress'):
+      return `
+        <button class="btn btn-warning btn-sm" onclick="openOfficerNeedsInfoModal(${g.id})">❓ Need More Info</button>
+        <button class="btn btn-success btn-sm" onclick="openOfficerResolveModal(${g.id})">✅ Mark Resolved</button>
+      `;
+    case normalizeStatus('Needs More Info'):
+      return `<span class="text-muted" style="font-size:0.78rem;">⏳ Waiting for user response</span>`;
+    case normalizeStatus('Awaiting Confirmation'):
+      return `<span class="text-muted" style="font-size:0.78rem;">⏳ Waiting for user confirmation</span>`;
+    case normalizeStatus('Reopened'):
+      return `
+        <button class="btn btn-info btn-sm" onclick="changeOfficerStatus(${g.id}, 'In Progress', '', this)">▶ Resume Review</button>
+        <button class="btn btn-warning btn-sm" onclick="openOfficerNeedsInfoModal(${g.id})">❓ Need More Info</button>
+        <button class="btn btn-success btn-sm" onclick="openOfficerResolveModal(${g.id})">✅ Mark Resolved</button>
+      `;
+    default:
+      return `<span class="text-muted" style="font-size:0.78rem;">Read only</span>`;
+  }
+}
+
+async function changeOfficerStatus(id, newStatus, remark, btn) {
+  const original = btn?.innerHTML;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Updating…';
+  }
+  try {
+    await API.updateOfficerStatus(id, { status: newStatus, remark: remark || '' });
+    showToast('Status Updated', `Moved to "${newStatus}".`, 'success');
+    loadOfficerGrievances();
+  } catch (err) {
+    showToast('Update Failed', friendlyError(err, 'Could not update the grievance right now.'), 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  }
+}
+
+function openOfficerNeedsInfoModal(id) {
+  officerNeedsInfoTargetId = id;
+  document.getElementById('officer-needs-info-message').value = '';
+  document.getElementById('officer-needs-info-error').style.display = 'none';
+  document.getElementById('officer-needs-info-modal').classList.remove('hidden');
+}
+
+async function submitOfficerNeedsMoreInfo() {
+  const message = document.getElementById('officer-needs-info-message').value.trim();
+  const errEl = document.getElementById('officer-needs-info-error');
+  if (!message) {
+    errEl.textContent = 'Please enter a message for the user.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('officer-needs-info-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Sending…';
+  try {
+    await API.updateOfficerStatus(officerNeedsInfoTargetId, { status: 'Needs More Info', remark: message });
+    showToast('Request Sent', 'The user has been asked to provide more information.', 'warning');
+    closeModal('officer-needs-info-modal');
+    loadOfficerGrievances();
+  } catch (err) {
+    errEl.textContent = friendlyError(err, 'Could not send the request right now.');
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '❓ Send Request';
+  }
+}
+
+function openOfficerResolveModal(id) {
+  officerResolveTargetId = id;
+  document.getElementById('officer-resolve-message').value = '';
+  document.getElementById('officer-resolve-modal').classList.remove('hidden');
+}
+
+async function submitOfficerResolved() {
+  const message = document.getElementById('officer-resolve-message').value.trim();
+  const btn = document.getElementById('officer-resolve-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+  try {
+    await API.updateOfficerStatus(officerResolveTargetId, { status: 'Awaiting Confirmation', remark: message });
+    showToast('Moved to Awaiting Confirmation', 'The user will now be asked to confirm the resolution.', 'success');
+    closeModal('officer-resolve-modal');
+    loadOfficerGrievances();
+  } catch (err) {
+    showToast('Update Failed', friendlyError(err, 'Could not mark this grievance as resolved.'), 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✅ Mark Resolved';
+  }
+}
+
+async function openOfficerHistory(id) {
+  document.getElementById('officer-history-modal').classList.remove('hidden');
+  document.getElementById('officer-history-body').innerHTML = '<div class="loading-overlay"><span class="spinner"></span></div>';
+  try {
+    const history = await API.getHistory(id);
+    const valid = history.filter(h => normalizeStatus(h.status) || h.remark || h.message);
+    if (!valid.length) {
+      document.getElementById('officer-history-body').innerHTML = '<div class="empty-state"><div class="empty-icon">📜</div><h3>No history</h3></div>';
+      return;
+    }
+    document.getElementById('officer-history-body').innerHTML = `
+      <div class="timeline">
+        ${valid.map(h => `
+          <div class="timeline-item">
+            <div class="timeline-dot ${timelineDotClass(h.status)}"></div>
+            <div class="timeline-content">
+              <div class="tl-title">${normalizeStatus(h.status) ? `Status: <strong>${escHtml(h.status)}</strong>` : 'Note'}</div>
+              ${h.remark || h.message ? `<div class="tl-body">${escHtml(h.remark || h.message)}</div>` : ''}
+              <div class="tl-time">${formatDate(h.created_at || h.timestamp)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } catch (err) {
+    document.getElementById('officer-history-body').innerHTML = `<p class="text-muted">${friendlyError(err, 'Could not load history right now.')}</p>`;
+  }
+}
+
+function timelineDotClass(status) {
+  const map = {
+    [normalizeStatus('Needs More Info')]: 'dot-warning',
+    [normalizeStatus('Resolved')]: 'dot-success',
+    [normalizeStatus('Reopened')]: 'dot-danger',
+    [normalizeStatus('Rejected')]: 'dot-muted'
+  };
+  return map[normalizeStatus(status)] || '';
+}
+</script>
+</body>
+</html>

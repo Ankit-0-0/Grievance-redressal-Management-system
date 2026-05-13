@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment and local config
+.env
+.env.*
+!.env.example
+
+# Runtime uploads
+uploads/*
+!uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

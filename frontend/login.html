@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Login — Grievance Redressal System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<!-- Notification Area -->
+<div id="notification-area"></div>
+
+<!-- LOGIN VIEW -->
+<div id="login-view" class="login-page">
+  <!-- Left Branding Panel -->
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="logo">⚖️</div>
+      <h1>Grievance Redressal System</h1>
+      <p>A structured platform for users to raise concerns and track resolutions through a transparent workflow.</p>
+    </div>
+    <div class="login-features">
+      <div class="login-feature">
+        <div class="feat-icon">📋</div>
+        <p>Submit and track grievances with real-time status updates</p>
+      </div>
+      <div class="login-feature">
+        <div class="feat-icon">🔔</div>
+        <p>Get notified when your grievance status changes</p>
+      </div>
+      <div class="login-feature">
+        <div class="feat-icon">📎</div>
+        <p>Attach supporting documents and files to your complaints</p>
+      </div>
+      <div class="login-feature">
+        <div class="feat-icon">✅</div>
+        <p>Confirm or reopen resolutions — your voice matters</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Form Panel -->
+  <div class="login-right">
+    <div class="login-form-card">
+      <h2>Welcome Back</h2>
+      <p class="login-subtitle">Sign in to access your dashboard</p>
+
+      <!-- Role Toggle -->
+      <div class="role-toggle">
+        <button class="role-btn active" id="role-student" onclick="setRole('student')">🎓 User</button>
+        <button class="role-btn" id="role-officer" onclick="setRole('officer')">🧑‍💼 Officer</button>
+        <button class="role-btn" id="role-admin" onclick="setRole('admin')">🛡 Admin</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="login-username">
+            <span id="username-label">Registration Number</span>
+            <span class="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="login-username"
+            class="form-control"
+            placeholder="Enter your registration number"
+            required
+            autocomplete="username"
+          />
+          <div id="username-error" class="form-error">Please enter your username.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password <span class="required">*</span></label>
+          <input
+            type="password"
+            id="login-password"
+            class="form-control"
+            placeholder="Enter your password"
+            required
+            autocomplete="current-password"
+          />
+          <div id="password-error" class="form-error">Please enter your password.</div>
+        </div>
+
+        <a href="#" class="forgot-link" onclick="handleForgotPassword(event)">Forgot Password?</a>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="login-btn">
+          Sign In
+        </button>
+
+        <div id="login-error" class="form-error visible" style="margin-top:14px; text-align:center; display:none;"></div>
+      </form>
+
+      <p class="text-center text-muted mt-24" style="font-size:0.78rem;">
+        🔒 Secure portal · No self-registration
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- FORCE PASSWORD CHANGE VIEW -->
+<div id="force-pw-view" class="force-pw-page hidden">
+  <div class="force-pw-card">
+    <div class="force-pw-icon">🔑</div>
+    <h2>Set New Password</h2>
+    <p class="force-pw-desc">
+      This is your first login. For security, please change your password before continuing.
+    </p>
+    <form id="change-pw-form" onsubmit="handleChangePassword(event)">
+      <div class="form-group">
+        <label class="form-label">New Password <span class="required">*</span></label>
+        <input type="password" id="new-password" class="form-control" placeholder="Enter new password" required minlength="6" />
+        <div class="form-hint">Minimum 6 characters.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password <span class="required">*</span></label>
+        <input type="password" id="confirm-password" class="form-control" placeholder="Re-enter new password" required />
+      </div>
+      <div id="pw-error" class="form-error" style="margin-bottom: 12px;"></div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="change-pw-btn">
+        Update Password &amp; Continue
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL (non-functional placeholder) -->
+<div class="modal-overlay hidden" id="forgot-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Forgot Password</h2>
+      <button class="modal-close" onclick="closeForgotModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-secondary); font-size:0.9rem; line-height:1.6;">
+        Please contact your institution's IT Help Desk to reset your password. Provide your registration number and user ID for verification.
+      </p>
+      <div style="margin-top:20px; padding:14px; background:var(--accent-light); border-radius:var(--radius-md); border:1px solid #99f6e4;">
+        <p style="font-size:0.82rem; color:var(--accent-hover);">📧 helpdesk@institution.edu.in</p>
+        <p style="font-size:0.82rem; color:var(--accent-hover); margin-top:4px;">📞 Ext. 1100 · Monday–Friday, 9 AM–5 PM</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeForgotModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+  // Determine active role for login
+  let activeRole = 'student';
+
+  function setRole(role) {
+    activeRole = role;
+    document.getElementById('role-student').classList.toggle('active', role === 'student');
+    document.getElementById('role-officer').classList.toggle('active', role === 'officer');
+    document.getElementById('role-admin').classList.toggle('active', role === 'admin');
+    const lbl = document.getElementById('username-label');
+    const inp = document.getElementById('login-username');
+    if (role === 'admin') {
+      lbl.textContent = 'Admin Username';
+      inp.placeholder = 'Enter admin username';
+    } else if (role === 'officer') {
+      lbl.textContent = 'Officer ID';
+      inp.placeholder = 'Enter officer ID';
+    } else {
+      lbl.textContent = 'Registration Number';
+      inp.placeholder = 'Enter your registration number';
+    }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+    errEl.style.display = 'none';
+
+    if (!username || !password) {
+      showError(errEl, 'Please fill in all fields.');
+      return;
+    }
+
+    const btn = document.getElementById('login-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Signing in…';
+
+    try {
+      const res = await API.login({ username, password, role: activeRole });
+      if (res.force_password_change) {
+        // Store token temporarily for pw change
+        Auth.setSession(res);
+        showForcePasswordChange();
+      } else {
+        Auth.setSession(res);
+        redirectToDashboard(res.role);
+      }
+    } catch (err) {
+      showError(errEl, friendlyError(err, 'Invalid username or password. Please try again.'));
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In';
+    }
+  }
+
+  function showError(el, msg) {
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function showForcePasswordChange() {
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('force-pw-view').classList.remove('hidden');
+  }
+
+  async function handleChangePassword(e) {
+    e.preventDefault();
+    const newPw  = document.getElementById('new-password').value;
+    const confPw = document.getElementById('confirm-password').value;
+    const errEl  = document.getElementById('pw-error');
+    errEl.style.display = 'none';
+
+    if (newPw !== confPw) {
+      errEl.textContent = 'Passwords do not match.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (newPw.length < 6) {
+      errEl.textContent = 'Password must be at least 6 characters.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('change-pw-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Saving…';
+
+    try {
+      await API.changePassword({ new_password: newPw });
+      showToast('Password Updated', 'Your password has been changed successfully.', 'success');
+      setTimeout(() => redirectToDashboard(Auth.getRole()), 800);
+    } catch (err) {
+      errEl.textContent = friendlyError(err, 'Could not update your password. Please try again.');
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Update Password &amp; Continue';
+    }
+  }
+
+  function redirectToDashboard(role) {
+    window.location.href = dashboardPathForRole(role);
+  }
+
+  function handleForgotPassword(e) {
+    e.preventDefault();
+    document.getElementById('forgot-modal').classList.remove('hidden');
+  }
+
+  function closeForgotModal() {
+    document.getElementById('forgot-modal').classList.add('hidden');
+  }
+
+  // Redirect if already logged in
+  (function() {
+    if (Auth.isLoggedIn()) {
+      redirectToDashboard(Auth.getRole());
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "grievance-project",
+  "version": "1.0.0",
+  "description": "Web-based grievance redressal management system with student, admin, and officer workflows.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "grievance-redressal",
+    "nodejs",
+    "express",
+    "mysql",
+    "student-portal"
+  ],
+  "author": "Ankit Kumar Das",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "json2csv": "^5.0.7",
+    "multer": "^2.1.1",
+    "mysql2": "^3.22.0",
+    "pptxgenjs": "^4.0.1"
+  }
+}
